@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>风控额度 · 发放与兑换分开 · 需求说明</title>
+  <style>
+    :root { --bg: #f3f5f7; --ink: #1f1f1f; --sub: #595959; --line: #e6e8eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { margin: 0; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    .lead { margin: 8px 0 0; color: var(--sub); }
+    .card { background: #fff; border-radius: 12px; padding: 18px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #fafafa; color: var(--sub); font-weight: 550; }
+    td.item, th.item { white-space: nowrap; width: 88px; }
+    .fail { color: #cf1322; }
+    .ok { color: #08979c; }
+    ol { margin: 8px 0 0; padding-left: 20px; }
+    li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>风控额度 · 发放与兑换分开</h1>
+    <p class="lead">用户一年有一笔风控额度。发放、兑换各用这笔额度做一道控制。两边分开计，不把发放金额和兑换金额加在一起。</p>
+
+    <section class="card">
+      <h2>改动内容</h2>
+      <table>
+        <thead><tr><th class="item">项</th><th>现在</th><th>改为</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">额度</td>
+            <td>一个用户一年一笔风控额度。超过就无法提出</td>
+            <td>额度数字不变。发放一道、兑换一道，两道都用这笔额度</td>
+          </tr>
+          <tr>
+            <td class="item">怎么算</td>
+            <td>发放额度 + 兑换额度，加总后再和风控额度比</td>
+            <td>发放只累计已发放金额。兑换只累计已兑换金额。互不加总</td>
+          </tr>
+          <tr>
+            <td class="item">拦截</td>
+            <td>加总超过额度时，兑换失败</td>
+            <td>发放超过额度，拦发放。兑换超过额度，拦兑换。一边没超，不因为另一边被拦</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>例子</h2>
+      <p class="lead">用户 a 的风控额度是 5000 元。一年内发放控制 5000，兑换控制也是 5000。</p>
+      <table>
+        <thead><tr><th>动作</th><th>发放累计</th><th>兑换累计</th><th>现在</th><th>改为</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>给用户 a 发放 3000</td>
+            <td>3000</td>
+            <td>0</td>
+            <td class="ok">通过。3000 未超过 5000</td>
+            <td class="ok">通过。发放侧 3000 ≤ 5000</td>
+          </tr>
+          <tr>
+            <td>用户提取这 3000</td>
+            <td>3000</td>
+            <td>3000</td>
+            <td class="fail">兑换失败。3000 + 3000 &gt; 5000</td>
+            <td class="ok">通过。兑换侧只看 3000 ≤ 5000</td>
+          </tr>
+          <tr>
+            <td>再发放 3000</td>
+            <td>6000</td>
+            <td>3000</td>
+            <td class="fail">发放超过额度</td>
+            <td class="fail">发放失败。发放侧 6000 &gt; 5000。不影响已经通过的兑换</td>
+          </tr>
+          <tr>
+            <td>兑换累计再到 5000 以上</td>
+            <td>按发放侧单独算</td>
+            <td>超过 5000</td>
+            <td class="fail">和发放加总后更容易失败</td>
+            <td class="fail">兑换失败。兑换侧超过 5000。发放侧照旧</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
